@@ -117,13 +117,13 @@
 
   .howto-wrap{ position:relative; display:flex; justify-content:center; margin-top:18px; }
   .howto-btn{
-    width:34px; height:34px; border-radius:50%; flex:none;
-    border:2px solid var(--orange); background:linear-gradient(180deg,var(--bg-panel2),var(--bg-panel));
-    color:var(--orange-bright); font-size:16px; font-weight:700; cursor:pointer;
+    width:40px; height:40px; border-radius:50%; flex:none; padding:0;
+    border:2px solid rgba(90,160,255,.5); background:linear-gradient(180deg,var(--bg-panel2),var(--bg-panel));
+    color:#fff; font:700 20px/1 'Segoe UI',system-ui,-apple-system,Arial,sans-serif; cursor:pointer;
     display:flex; align-items:center; justify-content:center;
-    box-shadow:0 0 8px rgba(255,190,70,.25), 0 0 18px rgba(255,190,70,.1);
+    box-shadow:0 0 8px rgba(90,160,255,.25), 0 0 18px rgba(90,160,255,.1);
   }
-  .howto-btn:hover{ box-shadow:0 0 14px rgba(255,190,70,.45), 0 0 28px rgba(255,190,70,.22); }
+  .howto-btn:hover{ box-shadow:0 0 14px rgba(90,160,255,.5), 0 0 28px rgba(90,160,255,.22); }
   .howto-popup{
     position:absolute; bottom:calc(100% + 10px); left:50%;
     transform:translateX(-50%) translateY(6px);
@@ -385,8 +385,8 @@
     color:var(--text); font-size:13px; cursor:pointer; font-weight:600;
     box-shadow:0 0 8px rgba(90,160,255,.25), 0 0 18px rgba(90,160,255,.1);
   }
-  footer.foot{ text-align:center; color:var(--text-dim); font-size:11px; margin-top:24px; opacity:.6; }
-  .footer-logo{ display:block; max-width:220px; width:60%; height:auto; margin:0 auto 10px; }
+  footer.foot{ text-align:center; color:var(--text-dim); font-size:11px; margin-top:0; position:relative; z-index:7; }
+  .footer-logo{ display:block; max-width:280px; width:74%; height:auto; margin:0 auto; }
   #screen-game.active ~ footer.foot{ display:none; }
 
   /* ================= NOIR / CASE-FILE THEME ================= */
@@ -721,7 +721,7 @@
         <span class="chevron">›</span>
       </button>
       <div class="howto-wrap">
-        <button class="howto-btn" id="howtoBtn" aria-label="How to play" title="How to play">❓</button>
+        <button class="howto-btn" id="howtoBtn" aria-label="How to play" title="How to play"><img src="assets/info.png" alt="" style="height:21px;width:auto;display:block;opacity:.62"></button>
         <div class="howto-popup" id="howtoPopup">
           <div class="ht-title">How to Play</div>
           <div class="ht-row"><span class="ht-ico">🔍</span><span>Find <b>every copy</b> of the clues at the top</span></div>
@@ -785,7 +785,7 @@
   </div>
 
   <footer class="foot">
-    <img class="footer-logo" src="assets/footer.png" alt="">
+    <img class="footer-logo" src="assets/footer.png?v=2" alt="">
   </footer>
 </div>
 
