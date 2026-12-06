@@ -348,10 +348,18 @@
   }
   .win-card h2{ margin:0 0 8px; color:var(--orange-bright); font-size:26px; text-shadow:0 0 12px rgba(255,190,70,.6); }
   .win-stars{ font-size:30px; margin:10px 0; letter-spacing:4px; }
-  .win-stars span{ display:inline-block; }
-  .win-stars span:nth-child(1){ transform:rotate(-14deg) translateY(4px); }
-  .win-stars span:nth-child(2){ transform:rotate(10deg) translateY(-6px) scale(1.15); }
-  .win-stars span:nth-child(3){ transform:rotate(-8deg) translateY(3px); }
+  .win-stars span{ display:inline-block; --rot:0deg; --ty:0px; --sc:1; transform:rotate(var(--rot)) translateY(var(--ty)) scale(var(--sc)); }
+  .win-stars span:nth-child(1){ --rot:-14deg; --ty:4px; }
+  .win-stars span:nth-child(2){ --rot:10deg; --ty:-6px; --sc:1.15; }
+  .win-stars span:nth-child(3){ --rot:-8deg; --ty:3px; }
+  /* stars slam in one at a time (timing is set per star in JS) */
+  #winModal.active .win-stars span{ opacity:0; animation:starPop .6s cubic-bezier(.2,1.3,.4,1) forwards; animation-delay:var(--d,.6s); }
+  @keyframes starPop{
+    0%{ opacity:0; transform:rotate(calc(var(--rot) - 200deg)) translateY(var(--ty)) scale(0); }
+    55%{ opacity:1; transform:rotate(calc(var(--rot) + 12deg)) translateY(var(--ty)) scale(calc(var(--sc) * 1.7)); }
+    100%{ opacity:1; transform:rotate(var(--rot)) translateY(var(--ty)) scale(var(--sc)); }
+  }
+  #celebrate{ position:fixed; inset:0; width:100%; height:100%; z-index:60; pointer-events:none; }
   .win-star-icon{ height:34px; width:auto; filter:drop-shadow(0 0 8px rgba(255,190,70,.6)); }
   .win-star-icon.empty{ opacity:.25; filter:grayscale(1); }
   .win-stats{ color:var(--text-dim); font-size:14px; margin-bottom:4px; }
@@ -369,9 +377,6 @@
     background:linear-gradient(180deg,var(--orange-bright),var(--orange)); color:#1a0f00; font-weight:700; border-color:var(--orange-bright);
     box-shadow:0 0 16px rgba(255,190,70,.6), 0 0 36px rgba(255,190,70,.3);
   }
-  #confettiLayer{ position:absolute; inset:0; overflow:hidden; pointer-events:none; }
-  .confetti-piece{ position:absolute; top:-10%; animation-name:confettiFall; animation-timing-function:ease-in; animation-fill-mode:forwards; }
-  @keyframes confettiFall{ from{ transform:translateY(0) rotate(0deg); opacity:1; } to{ transform:translateY(340px) rotate(360deg); opacity:0; } }
 
   .menu-account-row{ display:flex; gap:10px; justify-content:center; margin:14px 0 4px; flex-wrap:wrap; }
   .account-btn{
@@ -464,6 +469,23 @@
   #shade{ position:absolute; inset:0; z-index:4; pointer-events:none; mix-blend-mode:soft-light;
     background:radial-gradient(circle var(--r,260px) at var(--x,50%) var(--y,40%), rgba(255,214,130,.55) 0%, rgba(255,214,130,.18) 45%, rgba(255,214,130,0) 100%); }
   #viewport.nolight #shade{ display:none; }
+  /* ---- polish: loading screen, edge vignette, drifting dust ---- */
+  #viewport::before{ content:none; }
+  #loader{ position:absolute; inset:0; z-index:5; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px;
+    pointer-events:none; opacity:0; visibility:hidden; transition:opacity .45s ease, visibility 0s .45s;
+    background:radial-gradient(ellipse at 50% 42%, #16233c 0%, #070d1a 100%); }
+  #viewport.loading #loader{ opacity:1; visibility:visible; transition:opacity .15s ease; }
+  #loader .ld-glass{ width:84px; height:84px; animation:ldSweep 2.6s ease-in-out infinite; filter:drop-shadow(0 0 12px rgba(255,190,70,.75)); }
+  @keyframes ldSweep{ 0%,100%{ transform:translate(-34px,6px) rotate(-14deg); } 25%{ transform:translate(0,-14px) rotate(2deg); } 50%{ transform:translate(34px,6px) rotate(14deg); } 75%{ transform:translate(0,20px) rotate(2deg); } }
+  #loader .ld-text{ font-family:'Courier New',ui-monospace,monospace; color:#ffd37a; letter-spacing:.3em; text-transform:uppercase; font-size:15px; text-shadow:0 0 10px rgba(255,190,70,.55); }
+  #loader .ld-bar{ width:150px; height:6px; border-radius:6px; overflow:hidden; background:rgba(47,125,225,.22); border:1px solid rgba(110,175,255,.45); }
+  #loader .ld-bar::after{ content:''; display:block; width:45%; height:100%; border-radius:6px;
+    background:linear-gradient(90deg, transparent, #ffd37a, #e8a317, transparent); animation:ldBar 1.25s ease-in-out infinite; }
+  @keyframes ldBar{ from{ transform:translateX(-110%); } to{ transform:translateX(240%); } }
+  #vignette{ position:absolute; inset:0; z-index:3; pointer-events:none; border-radius:inherit;
+    background:radial-gradient(ellipse at 50% 50%, rgba(3,6,13,0) 58%, rgba(3,6,13,.26) 82%, rgba(3,6,13,.55) 100%); }
+  #dust{ position:absolute; inset:0; width:100%; height:100%; z-index:3; pointer-events:none; }
+  @media (prefers-reduced-motion: reduce){ #loader .ld-glass{ animation:none; } #dust{ display:none; } }
   .found-ring{ border:3px solid #35e0c2; background:rgba(53,224,194,.14); box-shadow:0 0 14px rgba(53,224,194,.95), 0 0 34px rgba(53,224,194,.5), inset 0 0 14px rgba(53,224,194,.35); }
   .found-ring::after{ content:'\2713'; position:absolute; top:-10px; right:-6px; width:20px; height:20px; border-radius:50%;
     background:#35e0c2; color:#03150f; font:900 13px/20px sans-serif; text-align:center; box-shadow:0 0 8px rgba(53,224,194,.9); }
@@ -745,7 +767,14 @@
     <div id="tray"></div>
     <div id="viewport">
       <div id="stage"><img id="pageImg" alt="" draggable="false"></div>
+      <canvas id="dust"></canvas>
+      <div id="vignette"></div>
       <div id="shade"></div>
+      <div id="loader" aria-hidden="true">
+        <svg class="ld-glass" viewBox="0 0 64 64" fill="none"><circle cx="26" cy="26" r="17" stroke="#ffd37a" stroke-width="5"/><circle cx="26" cy="26" r="13" fill="rgba(142,197,255,.18)"/><path d="M20 19a10 10 0 0 1 9-3" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".7"/><path d="M39 39l17 17" stroke="#e8a317" stroke-width="7" stroke-linecap="round"/></svg>
+        <div class="ld-text">Dusting for prints…</div>
+        <div class="ld-bar"></div>
+      </div>
       <div class="zoom-ctl">
         <button class="icon-btn zoom-btn" id="zoomIn" aria-label="Zoom in">+</button>
         <button class="icon-btn zoom-btn" id="zoomOut" aria-label="Zoom out">−</button>
@@ -762,7 +791,6 @@
 
 <div id="winModal">
   <div class="win-card">
-    <div id="confettiLayer"></div>
     <div class="stamp" id="stampEl">SOLVED</div>
     <h2 id="winTitle">Case Closed!</h2>
     <div class="win-stars" id="winStars">★★★</div>
@@ -776,6 +804,8 @@
     </div>
   </div>
 </div>
+
+<canvas id="celebrate"></canvas>
 
 <script src="pages/meta.js?v=30"></script>
 <script>
@@ -905,8 +935,12 @@
     let tries = 0;
     const loadPage = ()=>{ pageImg.src = `pages/p${pageNum}.jpg` + (tries ? '?r='+tries : ''); };
     const thisPage = pageNum;
+    viewport.classList.add('loading');
     pageImg.onload = ()=>{
       pageImg.style.opacity = '1';
+      viewport.classList.remove('loading');
+      // quietly fetch the next case in the background so it opens faster
+      const nextP = d.pages[n]; if(nextP){ const pre = new Image(); pre.src = `pages/p${nextP}.jpg`; }
       // the clock only starts once the page is actually showing (slow connections don't lose time)
       if(!timerInterval && !finished && pageNum===thisPage){
         startTs = Date.now(); updateTime(); timerInterval = setInterval(updateTime, 250);
@@ -1121,9 +1155,10 @@
     const pts = Math.max(0, 1 - elapsed/timeLimit)*100 - hints*10;
     return pts>=45 ? 3 : pts>=15 ? 2 : 1;
   }
+  const STAR_T0 = .75, STAR_GAP = .45;   // seconds: when the first star lands, and the gap between stars
   function winStarsMarkup(filled,total){
     let s='';
-    for(let k=0;k<total;k++) s += `<span><img class="win-star-icon${k<filled?'':' empty'}" src="assets/star.png" alt="star"></span>`;
+    for(let k=0;k<total;k++) s += `<span style="--d:${(STAR_T0 + k*STAR_GAP).toFixed(2)}s"><img class="win-star-icon${k<filled?'':' empty'}" src="assets/star.png" alt="star"></span>`;
     return s;
   }
   function finishLevel(){
@@ -1144,7 +1179,7 @@
       $('winHint').textContent = (stars<2 && currentLevelNum<total) ? 'Earn 2+ stars to unlock the next case.'
         : (stars>=2 && currentLevelNum>=total) ? 'Every '+DIFFICULTIES[currentDiff].label+' case is solved. 🎃' : '';
       $('winModal').classList.add('active');
-      if(stars>1) spawnConfetti();
+      celebrate(stars);
     }, 650);
   }
   function timeUp(){
@@ -1158,26 +1193,125 @@
       $('winStats').textContent = `Found ${got} of ${totalTargetItems} clues`;
       $('nextLevelBtn').style.display = 'none';
       $('winHint').textContent = 'The trail went cold. Try again!';
-      $('confettiLayer').innerHTML = '';
       $('winModal').classList.add('active');
     }, 300);
   }
-  function spawnConfetti(){
-    const layer = $('confettiLayer'); layer.innerHTML='';
-    const imgs=['star','star_orange','star_red','star_purple'].map(n=>`assets/${n}.png`);
-    for(let i=0;i<22;i++){
-      const useBat = Math.random()<0.2, size = 14+Math.random()*14;
-      let el;
-      if(useBat){ el=document.createElement('span'); el.textContent='🦇'; el.style.fontSize=size+'px'; }
-      else{ el=document.createElement('img'); el.src=imgs[Math.floor(Math.random()*imgs.length)]; el.style.width=el.style.height=size+'px'; }
-      el.className='confetti-piece';
-      el.style.left=Math.random()*100+'%';
-      el.style.animationDuration=(1.6+Math.random()*1.4)+'s';
-      el.style.animationDelay=(Math.random()*0.4)+'s';
-      el.addEventListener('animationend', ()=>el.remove());
-      layer.appendChild(el);
+  /* ===================== CELEBRATION (win screen) ===================== */
+  // stars slam in one by one; each landing sets off its own burst, then a big finale for 3 stars
+  const CEL_COLORS = ['#ffd37a','#ffb23c','#ff5fa2','#35e0c2','#8ec5ff','#b78cff','#ff4d5e','#ffffff'];
+  const celCv = $('celebrate'), celCx = celCv.getContext('2d');
+  let celParts = [], celFx = [], celRun = false, celLast = 0, celW = 0, celH = 0, celTimers = [];
+  const rnd = (a,b)=>a+Math.random()*(b-a), pick = a=>a[Math.floor(Math.random()*a.length)];
+  function celSize(){
+    const dpr = Math.min(window.devicePixelRatio||1, 2);
+    celW = innerWidth; celH = innerHeight; celCv.width = celW*dpr; celCv.height = celH*dpr;
+    celCx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  function addConfetti(x,y,n,ang,spread,speed){
+    for(let i=0;i<n;i++){
+      const a = ang + rnd(-spread,spread), s = rnd(speed*.45, speed);
+      celParts.push({t:'c', x, y, vx:Math.cos(a)*s, vy:Math.sin(a)*s, rot:rnd(0,6.28), vr:rnd(-9,9), w:rnd(6,12), h:rnd(10,20), col:pick(CEL_COLORS), ph:rnd(0,6.28), fl:rnd(6,12), age:0, ttl:rnd(2.6,4), g:700, d:2.1});
     }
   }
+  function addStars(x,y,n,speed,big){
+    for(let i=0;i<n;i++){
+      const a = rnd(0,6.283), s = rnd(speed*.3, speed);
+      celParts.push({t:'s', x, y, vx:Math.cos(a)*s, vy:Math.sin(a)*s-speed*.15, rot:rnd(0,6.28), vr:rnd(-5,5), r:rnd(big?10:7, big?20:13), col:pick(CEL_COLORS), age:0, ttl:rnd(1.1,2), g:380, d:1.6});
+    }
+  }
+  function addSparks(x,y,n,speed){
+    for(let i=0;i<n;i++){
+      const a = rnd(0,6.283), s = rnd(speed*.2, speed);
+      celParts.push({t:'k', x, y, vx:Math.cos(a)*s, vy:Math.sin(a)*s, rot:rnd(0,1.5), vr:0, r:rnd(3,8), col:pick(['#fff3c4','#ffd37a','#ffffff','#8ec5ff']), age:0, ttl:rnd(.5,1.1), g:260, d:2.4});
+    }
+  }
+  function addFlash(x,y,r,col){ celFx.push({x, y, r, col:col||'255,224,150', age:0, ttl:.45}); }
+  function addRing(x,y,r){ celFx.push({ring:true, x, y, r, col:'255,214,130', age:0, ttl:.7}); }
+  function starPath(c,r){
+    c.beginPath();
+    for(let i=0;i<10;i++){ const rr = i%2 ? r*.45 : r, a = -1.5708 + i*.6283; c.lineTo(Math.cos(a)*rr, Math.sin(a)*rr); }
+    c.closePath();
+  }
+  function celFrame(now){
+    if(!celRun) return;
+    const dt = Math.min(.05, (now-celLast)/1000 || 0); celLast = now;
+    celCx.clearRect(0,0,celW,celH);
+    celCx.globalCompositeOperation = 'lighter';
+    for(const f of celFx){
+      f.age += dt; const k = f.age/f.ttl; if(k>=1) continue;
+      if(f.ring){
+        celCx.strokeStyle = `rgba(${f.col},${.75*(1-k)})`; celCx.lineWidth = 6*(1-k)+1;
+        celCx.beginPath(); celCx.arc(f.x, f.y, f.r*(.15+.85*Math.sin(k*1.5708)), 0, 6.283); celCx.stroke();
+      }else{
+        const rr = f.r*(.5+k), g = celCx.createRadialGradient(f.x,f.y,0,f.x,f.y,rr);
+        g.addColorStop(0, `rgba(255,255,255,${.85*(1-k)})`); g.addColorStop(.35, `rgba(${f.col},${.55*(1-k)})`); g.addColorStop(1, `rgba(${f.col},0)`);
+        celCx.fillStyle = g; celCx.beginPath(); celCx.arc(f.x,f.y,rr,0,6.283); celCx.fill();
+      }
+    }
+    celFx = celFx.filter(f=>f.age<f.ttl);
+    for(const p of celParts){
+      p.age += dt; const damp = Math.exp(-p.d*dt);
+      p.vx *= damp; p.vy = p.vy*damp + p.g*dt; p.x += p.vx*dt; p.y += p.vy*dt; p.rot += p.vr*dt;
+      const k = p.age/p.ttl, a = k<.65 ? 1 : Math.max(0, 1-(k-.65)/.35);
+      if(a<=0) continue;
+      celCx.save(); celCx.translate(p.x,p.y); celCx.rotate(p.rot);
+      if(p.t==='c'){
+        celCx.globalCompositeOperation = 'source-over'; celCx.globalAlpha = a;
+        celCx.scale(1, Math.cos(p.age*p.fl+p.ph));   // flutter: flips like real paper
+        celCx.fillStyle = p.col; celCx.fillRect(-p.w/2,-p.h/2,p.w,p.h);
+      }else if(p.t==='s'){
+        celCx.globalCompositeOperation = 'lighter'; celCx.globalAlpha = a*.35; celCx.fillStyle = p.col; starPath(celCx,p.r*1.7); celCx.fill();
+        celCx.globalAlpha = a; starPath(celCx,p.r); celCx.fill();
+      }else{
+        const tw = .6+.4*Math.sin(p.age*30); celCx.globalCompositeOperation = 'lighter'; celCx.globalAlpha = a*tw; celCx.fillStyle = p.col;
+        celCx.beginPath(); celCx.moveTo(0,-p.r*2); celCx.lineTo(p.r*.4,0); celCx.lineTo(0,p.r*2); celCx.lineTo(-p.r*.4,0); celCx.closePath(); celCx.fill();
+        celCx.beginPath(); celCx.moveTo(-p.r*2,0); celCx.lineTo(0,p.r*.4); celCx.lineTo(p.r*2,0); celCx.lineTo(0,-p.r*.4); celCx.closePath(); celCx.fill();
+      }
+      celCx.restore();
+    }
+    celParts = celParts.filter(p=>p.age<p.ttl && p.y < celH+60);
+    if(celParts.length || celFx.length || celTimers.length){ requestAnimationFrame(celFrame); }
+    else { celRun = false; celCx.clearRect(0,0,celW,celH); }
+  }
+  function celStop(){ celTimers.forEach(clearTimeout); celTimers = []; celParts = []; celFx = []; celCx.clearRect(0,0,celW,celH); }
+  function celAt(ms, fn){ const id = setTimeout(()=>{ celTimers = celTimers.filter(t=>t!==id); if($('winModal').classList.contains('active')) fn(); }, ms); celTimers.push(id); }
+  function starTick(k){
+    if(!soundOn) return;
+    try{ const a = sfxFound.cloneNode(); a.playbackRate = 1 + k*.25; a.volume = .9; const p = a.play(); if(p && p.catch) p.catch(()=>{}); }catch(e){}
+  }
+  function celebrate(stars){
+    celStop(); celSize();
+    const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const spans = [...document.querySelectorAll('#winStars span')];
+    const pos = i => { const r = spans[i].getBoundingClientRect(); return {x:r.left+r.width/2, y:r.top+r.height/2}; };
+    celRun = true; celLast = performance.now(); requestAnimationFrame(celFrame);
+    const up = -Math.PI/2;
+    // each earned star lands with its own flash, sparks and little stars (rising pitch)
+    for(let k=0;k<stars;k++){
+      celAt((STAR_T0 + k*STAR_GAP)*1000 + 180, ()=>{
+        const p = pos(k); starTick(k);
+        addFlash(p.x,p.y,90); addSparks(p.x,p.y,reduce?6:18,420); addStars(p.x,p.y,reduce?2:7,360,false);
+        if(k===1 && stars===2) addRing(p.x,p.y,170);
+      });
+    }
+    if(reduce || stars<2) return;
+    // confetti cannons from both bottom corners + a gold shower from the top
+    celAt(120, ()=>{ addConfetti(0,celH,stars===3?46:30, up+.55, .28, 1250); addConfetti(celW,celH,stars===3?46:30, up-.55, .28, 1250); });
+    celAt(520, ()=>{ for(let i=0;i<(stars===3?26:14);i++) celParts.push({t:'c', x:rnd(0,celW), y:rnd(-60,-10), vx:rnd(-40,40), vy:rnd(60,180), rot:rnd(0,6.28), vr:rnd(-6,6), w:rnd(6,11), h:rnd(10,18), col:pick(CEL_COLORS), ph:rnd(0,6.28), fl:rnd(6,11), age:0, ttl:rnd(3,4.5), g:160, d:1.5}); });
+    if(stars===3){
+      // finale when the third star lands: shockwave, big flash, stars everywhere, second volley
+      const t3 = (STAR_T0 + 2*STAR_GAP)*1000 + 220;
+      celAt(t3, ()=>{
+        const p = pos(2), cx = celW/2, cy = Math.min(celH*.4, p.y);
+        addFlash(cx,cy,Math.max(celW,celH)*.45,'255,200,110'); addRing(cx,cy,Math.max(celW,celH)*.55);
+        addStars(cx,cy,34,720,true); addSparks(cx,cy,40,640);
+        addConfetti(0,celH*.9,40, up+.6,.3,1350); addConfetti(celW,celH*.9,40, up-.6,.3,1350);
+      });
+      celAt(t3+450, ()=>{ addConfetti(celW*.5,celH,50, up,.55,1300); addStars(celW*.5,celH*.55,16,520,false); });
+    }
+  }
+  window.addEventListener('resize', ()=>{ if(celRun) celSize(); });
+  ['nextLevelBtn','replayBtn','levelSelectBtn','menuBtn'].forEach(id=>$(id).addEventListener('click', celStop));
 
   /* ===================== WIRING ===================== */
   document.querySelectorAll('.diff-btn').forEach(b=>{
@@ -1260,6 +1394,36 @@
       applyTransform();
     }).observe(viewport);
   }
+  // drifting dust motes over the board (decoration only: ignores taps, pauses when hidden)
+  (function(){
+    const cv = $('dust'); if(!cv || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+    const cx = cv.getContext('2d'); let W=0, H=0, dpr=1, motes=[], last=0;
+    function size(){
+      dpr = Math.min(window.devicePixelRatio||1, 2);
+      W = cv.clientWidth; H = cv.clientHeight; cv.width = W*dpr; cv.height = H*dpr;
+      const n = Math.max(14, Math.min(34, Math.round(W*H/9000)));
+      while(motes.length < n) motes.push({ x:Math.random(), y:Math.random(), r:1.2+Math.random()*2.2, v:.012+Math.random()*.028, a:.26+Math.random()*.34, p:Math.random()*6.28, w:.25+Math.random()*.5 });
+      motes.length = n;
+    }
+    if(window.ResizeObserver) new ResizeObserver(size).observe(cv); else size();
+    function frame(t){
+      requestAnimationFrame(frame);
+      if(!viewport.offsetParent || document.hidden) { last = t; return; }
+      const dt = Math.min(.1, (t-last)/1000 || 0); last = t;
+      cx.setTransform(dpr,0,0,dpr,0,0); cx.clearRect(0,0,W,H);
+      cx.globalCompositeOperation = 'source-over';
+      for(const m of motes){
+        m.y -= m.v*dt; m.p += m.w*dt;
+        m.x += Math.sin(m.p)*.012*dt;
+        if(m.y < -.02){ m.y = 1.02; m.x = Math.random(); }
+        const px = m.x*W, py = m.y*H, tw = .65 + .35*Math.sin(m.p*2.3);
+        const g = cx.createRadialGradient(px,py,0,px,py,m.r*3.2);
+        g.addColorStop(0, `rgba(226,160,36,${m.a*tw*1.15})`); g.addColorStop(1, 'rgba(226,160,36,0)');
+        cx.fillStyle = g; cx.beginPath(); cx.arc(px,py,m.r*3.2,0,6.283); cx.fill();
+      }
+    }
+    requestAnimationFrame(frame);
+  })();
   updateSoundBtn();
 
 
